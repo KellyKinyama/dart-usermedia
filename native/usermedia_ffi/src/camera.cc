@@ -196,6 +196,40 @@ um_camera* um_camera_open(int32_t index, int32_t width, int32_t height) {
   SafeRelease(&source);
   if (FAILED(hr)) return nullptr;
 
+  // The video processor converts pixel formats but does not rescale, so the
+  // camera itself must first be switched to a native mode of the requested
+  // size (highest frame rate wins); otherwise it stays at its default mode.
+  if (width > 0 && height > 0) {
+    IMFMediaType* best = nullptr;
+    double bestFps = -1;
+    for (DWORD i = 0;; i++) {
+      IMFMediaType* nt = nullptr;
+      if (FAILED(reader->GetNativeMediaType(
+              static_cast<DWORD>(MF_SOURCE_READER_FIRST_VIDEO_STREAM), i,
+              &nt))) {
+        break;
+      }
+      UINT32 nw = 0, nh = 0, num = 0, den = 0;
+      MFGetAttributeSize(nt, MF_MT_FRAME_SIZE, &nw, &nh);
+      MFGetAttributeRatio(nt, MF_MT_FRAME_RATE, &num, &den);
+      const double fps = den ? static_cast<double>(num) / den : 0;
+      if (nw == static_cast<UINT32>(width) &&
+          nh == static_cast<UINT32>(height) && fps > bestFps) {
+        SafeRelease(&best);
+        best = nt;
+        bestFps = fps;
+      } else {
+        SafeRelease(&nt);
+      }
+    }
+    if (best) {
+      reader->SetCurrentMediaType(
+          static_cast<DWORD>(MF_SOURCE_READER_FIRST_VIDEO_STREAM), nullptr,
+          best);
+      SafeRelease(&best);
+    }
+  }
+
   IMFMediaType* want = nullptr;
   MFCreateMediaType(&want);
   want->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
