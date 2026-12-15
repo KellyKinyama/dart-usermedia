@@ -27,6 +27,7 @@ export 'src/io/reader.dart';
 export 'src/media_device_info.dart';
 export 'src/media_devices.dart';
 export 'src/media_stream.dart';
+export 'src/output/audio_player.dart' show AudioPlayer;
 export 'src/prop/constraint.dart';
 export 'src/prop/media.dart';
 export 'src/source.dart';

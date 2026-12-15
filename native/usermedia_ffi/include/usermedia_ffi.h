@@ -124,6 +124,28 @@ UM_EXPORT int32_t um_mic_read(um_mic* mic, uint8_t* dst, int32_t dst_len);
 // Closes a microphone opened by um_mic_open.
 UM_EXPORT void um_mic_close(um_mic* mic);
 
+// ---------------------------------------------------------------------------
+// Audio playback (speaker.cc)
+// ---------------------------------------------------------------------------
+// Interleaved PCM16 output on the default render device: WASAPI (Windows),
+// AAudio (Android), ALSA "default" (Linux); other platforms are stubs.
+
+typedef struct um_speaker um_speaker;
+
+// Opens the default output at sample_rate/channels. Returns NULL on failure.
+UM_EXPORT um_speaker* um_speaker_open(int32_t sample_rate, int32_t channels);
+
+// Non-blocking: queues as many whole frames of `pcm` as fit in the device
+// buffer. Returns bytes accepted (0 when full), or -1 on error.
+UM_EXPORT int32_t um_speaker_write(um_speaker* spk, const uint8_t* pcm,
+                                   int32_t len);
+
+// Frames queued but not yet played, or -1 on error.
+UM_EXPORT int32_t um_speaker_buffered(um_speaker* spk);
+
+// Closes a speaker opened by um_speaker_open.
+UM_EXPORT void um_speaker_close(um_speaker* spk);
+
 // --- Screen capture (Phase E) -----------------------------------------------
 //
 // Platform-backed display capture. On Windows this uses DXGI Desktop

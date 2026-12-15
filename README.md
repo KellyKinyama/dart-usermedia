@@ -15,12 +15,14 @@ reached through `dart:ffi`.
 | --- | --- | :-: | :-: | :-: | :-: |
 | Camera (`getUserMedia`) | MF / V4L2 / Camera2 NDK | ✅ | — | ✅ | � |
 | Microphone (`getUserMedia`) | WASAPI / ALSA / AAudio | ✅ | — | ✅ | 🔸 |
+| Speaker (`AudioPlayer`) | WASAPI / ALSA / AAudio | ✅ | — | ⬜ | ⬜ |
 | Screen (`getDisplayMedia`) | DXGI / X11 / — | ✅ | — | ✅ | — |
 | H.264 encoding | Media Foundation MFT | ✅ | — | — | — |
 | Synthetic test drivers | pure Dart | ✅ | ✅ | ✅ | ✅ |
 
 ✅ = verified with real capture · 🔸 = runs on-device (enumerate + open), full
-frame capture needs an app with permissions · — = not implemented.
+frame capture needs an app with permissions · ⬜ = implemented, not yet tested
+on that platform · — = not implemented.
 
 Linux backends use V4L2 (camera, YUYV→RGB32), ALSA (microphone, PCM16), and
 X11 `XGetImage` (screen, BGRA). Build the `.so` with

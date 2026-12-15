@@ -76,6 +76,7 @@ add_library(usermedia_ffi SHARED
   src/webrtc_probe.cc
   src/camera.cc
   src/mic.cc
+  src/speaker.cc
   src/screen.cc
   src/encoder.cc
   "${DART_SDK_INCLUDE}/dart_api_dl.c"
